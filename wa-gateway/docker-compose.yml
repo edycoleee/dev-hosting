@@ -1,0 +1,19 @@
+services:
+  wa-gateway:
+    container_name: wa-gateway
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./mock-api/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - wa_gateway_app_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+networks:
+  wa_gateway_app_net:
+    name: wa_gateway_app_net
+    driver: bridge

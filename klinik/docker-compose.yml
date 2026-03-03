@@ -1,0 +1,33 @@
+services:
+  klinik-frontend:
+    container_name: klinik-frontend
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./html:/usr/share/nginx/html:ro
+    networks:
+      - klinik_app_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+  klinik-backend:
+    container_name: klinik-backend
+    image: nginx:alpine
+    restart: unless-stopped
+    volumes:
+      - ./mock-api/default.conf:/etc/nginx/conf.d/default.conf:ro
+    networks:
+      - klinik_app_net
+    logging:
+      driver: json-file
+      options:
+        max-size: "5m"
+        max-file: "3"
+
+networks:
+  klinik_app_net:
+    name: klinik_app_net
+    driver: bridge

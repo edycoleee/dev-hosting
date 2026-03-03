@@ -1,0 +1,57 @@
+# /opt/rsud/reverse-proxy/docker-compose.yml
+services:
+  cloudflared:
+    container_name: cloudflared
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run --token ${CLOUDFLARE_TOKEN}
+    networks:
+      - proxy_net
+    depends_on:
+      - nginx
+
+  nginx:
+    container_name: reverse-proxy
+    image: nginx:alpine
+    restart: unless-stopped
+    ports:
+      - "172.17.0.1:8080:80"  # cloudflared aktif; ganti ke 192.10.10.152:8080:80 untuk LAN access
+    volumes:
+      - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./html:/usr/share/nginx/html/static:ro
+      - nginx_logs:/var/log/nginx
+    networks:
+      - proxy_net
+      - attendance_net
+      - wa_net
+      - klinik_net
+      # - booking_net    # uncomment saat booking deployed
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "5"
+    healthcheck:
+      test: ["CMD", "nginx", "-t"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  nginx_logs:
+
+networks:
+  proxy_net:
+    driver: bridge
+  attendance_net:
+    external: true
+    name: attendance_app_net
+  wa_net:
+    external: true
+    name: wa_gateway_app_net
+  klinik_net:
+    external: true
+    name: klinik_app_net
+  # booking_net:
+  #   external: true
+  #   name: booking_app_net
